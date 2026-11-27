@@ -83,10 +83,6 @@ td {
   color: red
 }
 
-.day-header {
-font-size: 12px
-}
-
 .transaction {
   display: flex;
   gap: 8px;
@@ -96,6 +92,8 @@ font-size: 12px
 
 .transaction-icon {
   width: 24px;
+  height: 24px;
+  align-self: center;
 }
 
 .transaction-info {
@@ -111,6 +109,10 @@ font-size: 12px
   align-items: flex-end;
 }
 
+.transaction-time {
+  font-size: 10px
+}
+
 .transactions {
   list-style: none;
   margin: 0;
@@ -119,4 +121,15 @@ font-size: 12px
 
 .tag {
   font-size: 12px;
+}
+
+.day-row {
+  justify-content: space-between;
+  display: flex;
+  font-size: 12px
+}
+
+.date {
+  font-size: 12px;
+  margin: 0px;
 }

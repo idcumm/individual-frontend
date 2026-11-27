@@ -1,7 +1,17 @@
 import {useEffect, useState} from 'react'
 import {getExpenses, addExpense, deleteExpense, editExpense} from '../api'
 
-const CATEGORIES = ['Food', 'Rent', 'Transport', 'Leisure', 'Health', 'Education', 'Salary', 'Other']
+const ICONS = {
+  Food: '🍔',
+  Rent: '🏠',
+  Transport: '🚌',
+  Leisure: '🎮',
+  Health: '💊',
+  Education: '📚',
+  Salary: '💰',
+  Other: '📦',
+}
+const CATEGORIES = Object.keys(ICONS)
 
 function newForm() {
   const d = new Date()
@@ -16,6 +26,15 @@ function formatDay(day) {
   return new Date(`${day}T00:00`).toLocaleDateString('en-GB', {
     weekday: 'long', day: 'numeric', month: 'long',
   })
+}
+
+function totalDayBalance(dailyExpenses) {
+  let total = 0
+  for (const expense of dailyExpenses) {
+    if (expense.type === 'EXPENSE') {total -= expense.amount}
+    else if (expense.type === 'INCOME') {total += expense.amount}
+  }
+  return total
 }
 
 function Expenses() {
@@ -89,7 +108,7 @@ function Expenses() {
           <option value="" disabled>Category</option>
           {/* keep old free-text categories selectable when editing */}
           {(CATEGORIES.includes(form.category) || !form.category ? CATEGORIES : [...CATEGORIES, form.category]).map((c) => (
-            <option key={c} value={c}>{c}</option>
+            <option key={c} value={c}> {c} </option>
           ))}
         </select>
         <input name="date" type="datetime-local" value={form.date} onChange={handleChange} required/>
@@ -102,21 +121,20 @@ function Expenses() {
 
       {Object.entries(days).map(([day, items]) => (
         <section key={day}>
-          <h2 className="day-header">{formatDay(day)}</h2>
+              <div className="day-row">
+                <h2 className="date">{formatDay(day)}</h2>
+                <span>{totalDayBalance(items).toFixed(2)} €</span>
+              </div>
           <ul className="transactions">
             {items.map((expense) => (
               <li key={expense.id} className="transaction">
-                <div className="transaction-icon">
-                  💶
-                </div>
+                <div className="transaction-icon">{ICONS[expense.category] || '📦'}</div>
                 <div className="transaction-info">
                   <span className="transaction-title">
                     {expense.description || expense.category}
                   </span>
                   {expense.description && (
-                    <span className="tag">
-                      {expense.category}
-                    </span>
+                    <span className="tag">{expense.category}</span>
                   )}
                 </div>
                 <div className="transaction-amount">
@@ -124,7 +142,7 @@ function Expenses() {
                     {expense.date.slice(11, 16)}
                   </span>
                   <span className={expense.type === 'INCOME' ? 'income' : 'expense'}>
-                    {expense.type === 'INCOME' ? '+' : '-'}{expense.amount} €
+                    {expense.type === 'INCOME' ? '▴' : '▾'}{expense.amount} €
                   </span>
                 </div>
                 <button onClick={() => handleEdit(expense)}>Edit</button>
