@@ -30,3 +30,9 @@ export async function editExpense(id, expense) {
   if (!res.ok) throw new Error('Error updating expense')
   return res.json()
   }
+
+export async function getBalance() {
+  const res = await fetch(`${URL}/balance`)
+  if (!res.ok) throw new Error('Error getting balance')
+  return res.json()
+}

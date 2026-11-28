@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {getExpenses, addExpense, deleteExpense, editExpense} from '../api'
+import {getExpenses, addExpense, deleteExpense, editExpense, getBalance} from '../api'
 
 const ICONS = {
   Food: '🍔',
@@ -44,13 +44,19 @@ function Expenses() {
   const [editingId, setEditingId] = useState(null)
   const sorted = [...expenses].sort((a, b) => b.date.localeCompare(a.date))
   const days = Object.groupBy(sorted, (expense) => expense.date.slice(0, 10))
+  const [balance, setBalance] = useState({income: 0, expense: 0})
 
   useEffect(() => {
     getExpenses().then(setExpenses).catch((err) => setError(err.message))
+    loadBalance()
   }, [])
 
   function handleChange(e) {
     setForm({...form, [e.target.name]: e.target.value})
+  }
+
+  function loadBalance() {
+    getBalance().then(setBalance).catch((err) => setError(err.message))
   }
 
   async function handleSubmit(e) {
@@ -66,6 +72,7 @@ function Expenses() {
         setEditingId(null)
       }
       setForm(newForm())
+      loadBalance()
     } catch (err) {
       setError(err.message)
     }
@@ -76,6 +83,7 @@ function Expenses() {
       await deleteExpense(id)
       setExpenses(expenses.filter((expense) => expense.id !== id))
       if (editingId === id) handleCancel()
+      loadBalance()
     } catch (err) {
       setError(err.message)
     }
@@ -94,6 +102,21 @@ function Expenses() {
   return (
     <div>
       <h1>Expenses</h1>
+
+      <div className="cards">
+        <div className="card card-balance">
+          <span>Balance</span>
+          <span>{(balance.income - balance.expense).toFixed(2)} €</span>
+        </div>
+        <div className="card">
+          <span>Income</span>
+          <span className="income">{balance.income.toFixed(2)} €</span>
+        </div>
+        <div className="card">
+          <span>Expense</span>
+          <span className="expense">{balance.expense.toFixed(2)} €</span>
+        </div>
+      </div>
 
       {error && <p className="error">{error}</p>}
 
