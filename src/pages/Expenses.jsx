@@ -18,7 +18,7 @@ function newForm() {
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
   return {
     amount: '', type: 'EXPENSE', category: '', date: d.toISOString().slice(0,
-      16), description: ''
+      16), title: '', description: ''
   }
 }
 
@@ -135,7 +135,8 @@ function Expenses() {
           ))}
         </select>
         <input name="date" type="datetime-local" value={form.date} onChange={handleChange} required/>
-        <input name="description" placeholder="Description" value={form.description} onChange={handleChange}/>
+        <input name="title" value={form.title ?? ''} placeholder="Title" maxLength="50" onChange={handleChange}/>
+        <input name="description" placeholder="Description" value={form.description ?? ''} maxLength="255" onChange={handleChange}/>
         <button type="submit">{editingId === null ? 'Add' : 'Save'}</button>
         {editingId !== null && (
           <button type="button" onClick={handleCancel}>Cancel</button>
@@ -154,10 +155,10 @@ function Expenses() {
                 <div className="transaction-icon">{ICONS[expense.category] || '📦'}</div>
                 <div className="transaction-info">
                   <span className="transaction-title">
-                    {expense.description || expense.category}
+                    {expense.title || expense.category}
                   </span>
                   {expense.description && (
-                    <span className="tag">{expense.category}</span>
+                    <span className="description">{expense.description}</span>
                   )}
                 </div>
                 <div className="transaction-amount">
