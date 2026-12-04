@@ -1,7 +1,8 @@
 const URL = '/expenses'
 
-export async function getExpenses() {
-  const res = await fetch(URL)
+export async function getExpenses(filters = {}) {
+  const params = new URLSearchParams(Object.entries(filters).filter(([, valor]) => valor !== ''))
+  const res = await fetch(URL + '?' + params)
   if (!res.ok) throw new Error('Error loading expenses')
   return res.json()
 }

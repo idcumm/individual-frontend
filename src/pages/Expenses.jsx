@@ -143,6 +143,26 @@ function Expenses() {
         )}
       </form>
 
+      <button popoverTarget="filters">Filters</button>
+
+      <form id="filters" popover="auto" onSubmit={(e) => e.preventDefault()}>
+        <input name="q" placeholder="Search title or description..."/>
+        <select name="type">
+          <option value="">All</option>
+          <option value="EXPENSE">Expense</option>
+          <option value="INCOME">Income</option>
+        </select>
+        <select name="category">
+          <option value="">All</option>
+          {CATEGORIES.map(category => (<option key={category} value={category}>{category}</option>))}
+        </select>
+        <label>From:</label>
+        <input name="from" type="date"/>
+        <label>To:</label>
+        <input name="to" type="date"/>
+        <button type="button">Clear</button>
+      </form>
+
       {Object.entries(days).map(([day, items]) => (
         <section key={day}>
               <div className="day-row">
