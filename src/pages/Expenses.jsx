@@ -12,6 +12,7 @@ const ICONS = {
   Other: '📦',
 }
 const CATEGORIES = Object.keys(ICONS)
+const EMPTY_FILTERS = {from: '', to: '', type: '', category: '', q: ''}
 
 function newForm() {
   const d = new Date()
@@ -45,18 +46,28 @@ function Expenses() {
   const sorted = [...expenses].sort((a, b) => b.date.localeCompare(a.date))
   const days = Object.groupBy(sorted, (expense) => expense.date.slice(0, 10))
   const [balance, setBalance] = useState({income: 0, expense: 0})
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
 
   useEffect(() => {
-    getExpenses().then(setExpenses).catch((err) => setError(err.message))
+    loadExpenses()
     loadBalance()
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters])
 
   function handleChange(e) {
     setForm({...form, [e.target.name]: e.target.value})
   }
 
+  function handleFilterChange(e) {
+    setFilters({...filters, [e.target.name]: e.target.value})
+  }
+
   function loadBalance() {
     getBalance().then(setBalance).catch((err) => setError(err.message))
+  }
+
+  function loadExpenses() {
+    getExpenses(filters).then(setExpenses).catch((err) => setError(err.message))
   }
 
   async function handleSubmit(e) {
@@ -64,11 +75,11 @@ function Expenses() {
     e.preventDefault()
     try {
       if (editingId === null) {
-        const created = await addExpense(form)
-        setExpenses([...expenses, created])
+        await addExpense(form)
+        loadExpenses()
       } else {
-        const edited = await editExpense(editingId, form)
-        setExpenses(expenses.map((expense) => (expense.id === editingId ? edited : expense)))
+        await editExpense(editingId, form)
+        loadExpenses()
         setEditingId(null)
       }
       setForm(newForm())
@@ -81,7 +92,7 @@ function Expenses() {
   async function handleDelete(id) {
     try {
       await deleteExpense(id)
-      setExpenses(expenses.filter((expense) => expense.id !== id))
+      loadExpenses()
       if (editingId === id) handleCancel()
       loadBalance()
     } catch (err) {
@@ -98,6 +109,9 @@ function Expenses() {
     setForm(newForm())
     setEditingId(null)
   }
+
+  const hasActiveFilters = Object.values(filters).some(Boolean)
+  const activeFilters = Object.values(filters).filter(Boolean).length
 
   return (
     <div>
@@ -143,24 +157,27 @@ function Expenses() {
         )}
       </form>
 
-      <button popoverTarget="filters">Filters</button>
+      <div className="list-header">
+        <span>Transactions</span>
+        <button popoverTarget="filters" className="filters-btn">Filters{activeFilters > 0 && ` (${activeFilters})`}</button>
+      </div>
 
       <form id="filters" popover="auto" onSubmit={(e) => e.preventDefault()}>
-        <input name="q" placeholder="Search title or description..."/>
-        <select name="type">
+        <input name="q" value={filters.q} placeholder="Search title or description..." onChange={handleFilterChange}/>
+        <select name="type" value={filters.type} onChange={handleFilterChange}>
           <option value="">All</option>
           <option value="EXPENSE">Expense</option>
           <option value="INCOME">Income</option>
         </select>
-        <select name="category">
+        <select name="category" value={filters.category} onChange={handleFilterChange}>
           <option value="">All</option>
           {CATEGORIES.map(category => (<option key={category} value={category}>{category}</option>))}
         </select>
         <label>From:</label>
-        <input name="from" type="date"/>
+        <input name="from" type="date" value={filters.from} onChange={handleFilterChange}/>
         <label>To:</label>
-        <input name="to" type="date"/>
-        <button type="button">Clear</button>
+        <input name="to" type="date" value={filters.to} min={filters.from} onChange={handleFilterChange}/>
+        <button type="button" onClick={() => setFilters(EMPTY_FILTERS)}>Clear</button>
       </form>
 
       {Object.entries(days).map(([day, items]) => (
@@ -197,7 +214,8 @@ function Expenses() {
         </section>
       ))}
 
-      {expenses.length === 0 && <p>No expenses yet.</p>}
+      {expenses.length === 0 && hasActiveFilters && <div> <p>No results.</p> <button type="button" onClick={() => setFilters(EMPTY_FILTERS)}>Clear Filters</button> </div>}
+      {expenses.length === 0 && !hasActiveFilters && <p>No expenses yet.</p>}
     </div>
   )
 }

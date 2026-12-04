@@ -132,7 +132,7 @@ td {
 
 .date {
   font-size: 12px;
-  margin: 0px;
+  margin: 0;
 }
 
 .cards {
@@ -155,14 +155,30 @@ td {
 }
 
 #filters {
-  inset: 80px 20px auto auto;
   margin: 0;
   flex-direction: column;
   padding: 16px;
   border: 1px solid #444;
   border-radius: 8px;
+  position-anchor: --filters-btn;
+  inset: auto;
+  top: anchor(bottom);
+  right: anchor(right);
 }
 
 #filters:not(:popover-open) {
   display: none;
+}
+
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #444; /* el gris que uses para bordes en tu tema */
+  margin-bottom: 16px;
+}
+
+.filters-btn {
+  anchor-name: --filters-btn;
 }
