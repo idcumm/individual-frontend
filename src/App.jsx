@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import Sidebar from './components/Sidebar'
-import Expenses from './pages/Expenses'
+import Transactions from './pages/Transactions'
 
 const pages = {
-  expenses: { label: 'Expenses', component: Expenses },
+  transactions: { label: 'Transactions', component: Transactions },
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('expenses')
+  const [currentPage, setCurrentPage] = useState('transactions')
   const Page = pages[currentPage].component
 
   return (

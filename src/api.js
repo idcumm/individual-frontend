@@ -1,34 +1,34 @@
-const URL = '/expenses'
+const URL = '/transactions'
 
-export async function getExpenses(filters = {}) {
+export async function getTransactions(filters = {}) {
   const params = new URLSearchParams(Object.entries(filters).filter(([, valor]) => valor !== ''))
   const res = await fetch(URL + '?' + params)
-  if (!res.ok) throw new Error('Error loading expenses')
+  if (!res.ok) throw new Error('Error loading transactions')
   return res.json()
 }
 
-export async function addExpense(expense) {
+export async function addTransaction(transaction) {
   const res = await fetch(URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(expense),
+    body: JSON.stringify(transaction),
   })
-  if (!res.ok) throw new Error('Error adding expense')
+  if (!res.ok) throw new Error('Error adding transaction')
   return res.json()
 }
 
-export async function deleteExpense(id) {
+export async function deleteTransaction(id) {
   const res = await fetch(`${URL}/${id}`, { method: 'DELETE' })
-  if (!res.ok) throw new Error('Error deleting expense')
+  if (!res.ok) throw new Error('Error deleting transaction')
 }
 
-export async function editExpense(id, expense) {
+export async function editTransaction(id, transaction) {
   const res = await fetch(`${URL}/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(expense),
+    body: JSON.stringify(transaction),
   })
-  if (!res.ok) throw new Error('Error updating expense')
+  if (!res.ok) throw new Error('Error updating transaction')
   return res.json()
   }
 

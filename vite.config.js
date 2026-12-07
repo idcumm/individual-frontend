@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/expenses': 'http://localhost:8080',
+      '/transactions': 'http://localhost:8080',
     },
   },
 })

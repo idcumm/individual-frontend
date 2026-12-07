@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {getExpenses, addExpense, deleteExpense, editExpense, getBalance} from '../api'
+import {getTransactions, addTransaction, deleteTransaction, editTransaction, getBalance} from '../api'
 
 const ICONS = {
   Food: '🍔',
@@ -29,27 +29,27 @@ function formatDay(day) {
   })
 }
 
-function totalDayBalance(dailyExpenses) {
+function totalDayBalance(dailyTransactions) {
   let total = 0
-  for (const expense of dailyExpenses) {
-    if (expense.type === 'EXPENSE') {total -= expense.amount}
-    else if (expense.type === 'INCOME') {total += expense.amount}
+  for (const transaction of dailyTransactions) {
+    if (transaction.type === 'EXPENSE') {total -= transaction.amount}
+    else if (transaction.type === 'INCOME') {total += transaction.amount}
   }
   return total
 }
 
-function Expenses() {
-  const [expenses, setExpenses] = useState([])
+function Transactions() {
+  const [transactions, setTransactions] = useState([])
   const [form, setForm] = useState(newForm)
   const [error, setError] = useState(null)
   const [editingId, setEditingId] = useState(null)
-  const sorted = [...expenses].sort((a, b) => b.date.localeCompare(a.date))
-  const days = Object.groupBy(sorted, (expense) => expense.date.slice(0, 10))
+  const sorted = [...transactions].sort((a, b) => b.date.localeCompare(a.date))
+  const days = Object.groupBy(sorted, (transaction) => transaction.date.slice(0, 10))
   const [balance, setBalance] = useState({income: 0, expense: 0})
   const [filters, setFilters] = useState(EMPTY_FILTERS)
 
   useEffect(() => {
-    loadExpenses()
+    loadTransactions()
     loadBalance()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters])
@@ -66,8 +66,8 @@ function Expenses() {
     getBalance().then(setBalance).catch((err) => setError(err.message))
   }
 
-  function loadExpenses() {
-    getExpenses(filters).then(setExpenses).catch((err) => setError(err.message))
+  function loadTransactions() {
+    getTransactions(filters).then(setTransactions).catch((err) => setError(err.message))
   }
 
   async function handleSubmit(e) {
@@ -75,11 +75,11 @@ function Expenses() {
     e.preventDefault()
     try {
       if (editingId === null) {
-        await addExpense(form)
-        loadExpenses()
+        await addTransaction(form)
+        loadTransactions()
       } else {
-        await editExpense(editingId, form)
-        loadExpenses()
+        await editTransaction(editingId, form)
+        loadTransactions()
         setEditingId(null)
       }
       setForm(newForm())
@@ -91,8 +91,8 @@ function Expenses() {
 
   async function handleDelete(id) {
     try {
-      await deleteExpense(id)
-      loadExpenses()
+      await deleteTransaction(id)
+      loadTransactions()
       if (editingId === id) handleCancel()
       loadBalance()
     } catch (err) {
@@ -100,9 +100,9 @@ function Expenses() {
     }
   }
 
-  function handleEdit(expense) {
-    setForm(expense)
-    setEditingId(expense.id)
+  function handleEdit(transaction) {
+    setForm(transaction)
+    setEditingId(transaction.id)
   }
 
   function handleCancel() {
@@ -115,7 +115,7 @@ function Expenses() {
 
   return (
     <div>
-      <h1>Expenses</h1>
+      <h1>Transactions</h1>
 
       <div className="cards">
         <div className="card card-balance">
@@ -187,37 +187,37 @@ function Expenses() {
                 <span>{totalDayBalance(items).toFixed(2)} €</span>
               </div>
           <ul className="transactions">
-            {items.map((expense) => (
-              <li key={expense.id} className="transaction">
-                <div className="transaction-icon">{ICONS[expense.category] || '📦'}</div>
+            {items.map((transaction) => (
+              <li key={transaction.id} className="transaction">
+                <div className="transaction-icon">{ICONS[transaction.category] || '📦'}</div>
                 <div className="transaction-info">
                   <span className="transaction-title">
-                    {expense.title || expense.category}
+                    {transaction.title || transaction.category}
                   </span>
-                  {expense.description && (
-                    <span className="description">{expense.description}</span>
+                  {transaction.description && (
+                    <span className="description">{transaction.description}</span>
                   )}
                 </div>
                 <div className="transaction-amount">
                   <span className="transaction-time">
-                    {expense.date.slice(11, 16)}
+                    {transaction.date.slice(11, 16)}
                   </span>
-                  <span className={expense.type === 'INCOME' ? 'income' : 'expense'}>
-                    {expense.type === 'INCOME' ? '▴' : '▾'}{expense.amount} €
+                  <span className={transaction.type === 'INCOME' ? 'income' : 'expense'}>
+                    {transaction.type === 'INCOME' ? '▴' : '▾'}{transaction.amount} €
                   </span>
                 </div>
-                <button onClick={() => handleEdit(expense)}>Edit</button>
-                <button onClick={() => handleDelete(expense.id)}>Delete</button>
+                <button onClick={() => handleEdit(transaction)}>Edit</button>
+                <button onClick={() => handleDelete(transaction.id)}>Delete</button>
               </li>
             ))}
           </ul>
         </section>
       ))}
 
-      {expenses.length === 0 && hasActiveFilters && <div> <p>No results.</p> <button type="button" onClick={() => setFilters(EMPTY_FILTERS)}>Clear Filters</button> </div>}
-      {expenses.length === 0 && !hasActiveFilters && <p>No expenses yet.</p>}
+      {transactions.length === 0 && hasActiveFilters && <div> <p>No results.</p> <button type="button" onClick={() => setFilters(EMPTY_FILTERS)}>Clear Filters</button> </div>}
+      {transactions.length === 0 && !hasActiveFilters && <p>No transactions yet.</p>}
     </div>
   )
 }
 
-export default Expenses
+export default Transactions
